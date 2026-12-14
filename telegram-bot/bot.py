@@ -45,13 +45,22 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# ID администратора (из переменных окружения)
-ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+# ID администраторов (из переменных окружения, через запятую)
+ADMIN_IDS = [int(x.strip()) for x in os.getenv("ADMIN_IDS", "0").split(",") if x.strip()]
 
 
 def is_admin(user_id):
     """Проверка, является ли пользователь администратором."""
-    return user_id == ADMIN_ID
+    return user_id in ADMIN_IDS
+
+
+async def send_to_admins(bot, text, reply_markup=None):
+    """Отправить сообщение всем администраторам."""
+    for admin_id in ADMIN_IDS:
+        try:
+            await bot.send_message(chat_id=admin_id, text=text, reply_markup=reply_markup)
+        except Exception as e:
+            logger.error(f"Не удалось отправить сообщение админу {admin_id}: {e}")
 
 
 # ==================== КОМАНДЫ АДМИНА ====================
@@ -257,10 +266,10 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             ])
         )
 
-        # Уведомляем админа
+        # Уведомляем админов
         if new_status:
-            await context.bot.send_message(
-                chat_id=ADMIN_ID,
+            await send_to_admins(
+                context.bot,
                 text=f"🔔 Регистрация ОТКРЫТА!\n\n"
                      f"📊 Свободных мест: {stats['remaining']} из {stats['total_slots']}"
             )
@@ -308,7 +317,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if len(text) > 4000:
             parts = [text[i:i+4000] for i in range(0, len(text), 4000)]
             for part in parts[:-1]:
-                await context.bot.send_message(chat_id=ADMIN_ID, text=part)
+                await send_to_admins(context.bot, text=part)
             text = parts[-1]
 
         await query.edit_message_text(
@@ -335,7 +344,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if len(text) > 4000:
             parts = [text[i:i+4000] for i in range(0, len(text), 4000)]
             for part in parts[:-1]:
-                await context.bot.send_message(chat_id=ADMIN_ID, text=part)
+                await send_to_admins(context.bot, text=part)
             text = parts[-1]
 
         await query.edit_message_text(
@@ -449,8 +458,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             for d in dist:
                 dist_text += f"  {d['color_name']}: осталось {d['remaining']}\n"
 
-            await context.bot.send_message(
-                chat_id=ADMIN_ID,
+            await send_to_admins(
+                context.bot,
                 text=f"🆕 Новая регистрация!\n\n"
                      f"👤 {name} ({username_text})\n"
                      f"🆔 ID: {user.id}\n"
@@ -463,8 +472,8 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
             # Если регистрация заполнена - уведомление
             if stats['remaining'] == 0:
-                await context.bot.send_message(
-                    chat_id=ADMIN_ID,
+                await send_to_admins(
+                    context.bot,
                     text=f"🏁 Регистрация ЗАПОЛНЕНА!\n\n"
                          f"Все {stats['total_slots']} мест заняты.\n"
                          f"Регистрация автоматически закрыта."
@@ -638,8 +647,8 @@ def main():
         logger.error("BOT_TOKEN не установлен! Создайте файл .env")
         return
 
-    if ADMIN_ID == 0:
-        logger.error("ADMIN_ID не установлен! Создайте файл .env")
+    if not ADMIN_IDS or ADMIN_IDS == [0]:
+        logger.error("ADMIN_IDS не установлены! Создайте файл .env")
         return
 
     # Создание приложения
