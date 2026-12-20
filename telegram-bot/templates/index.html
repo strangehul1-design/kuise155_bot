@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status-bar {
+            background: #f0f4ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .status-bar .count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .status-bar .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .status-closed {
+            background: #fff0f0;
+        }
+
+        .status-closed .count {
+            color: #e74c3c;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #aaa;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+            display: block;
+        }
+
+        .message.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+            display: block;
+        }
+
+        .colors {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .info-text {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .info-text strong {
+            color: #333;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Регистрация</h1>
+        <p class="subtitle">Заполните форму для участия</p>
+
+        <div class="colors">
+            <div class="color-dot">🔴</div>
+            <div class="color-dot">🔵</div>
+            <div class="color-dot">🟡</div>
+            <div class="color-dot">🟢</div>
+        </div>
+
+        <div class="info-text">
+            <strong>Как это работает:</strong><br>
+            • Вам будет случайным образом назначен один из 4 цветов<br>
+            • Повторная регистрация невозможна<br>
+            • Введите ваш Telegram ID для идентификации
+        </div>
+
+        <div id="statusBar" class="status-bar">
+            <div class="count" id="statusCount">Загрузка...</div>
+            <div class="label">свободных мест</div>
+        </div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="telegramId">Telegram ID *</label>
+                <input type="text" id="telegramId" name="telegramId" placeholder="Например: 123456789" required>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username (необязательно)</label>
+                <input type="text" id="username" name="username" placeholder="@username">
+            </div>
+
+            <div class="form-group">
+                <label for="firstName">Имя *</label>
+                <input type="text" id="firstName" name="firstName" placeholder="Ваше имя" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Фамилия (необязательно)</label>
+                <input type="text" id="lastName" name="lastName" placeholder="Ваша фамилия">
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                Зарегистрироваться
+            </button>
+        </form>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        const API_SECRET = 'my_secret_key_123';
+
+        // Загрузка статуса при открытии страницы
+        async function loadStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                if (data.success) {
+                    const statusBar = document.getElementById('statusBar');
+                    const statusCount = document.getElementById('statusCount');
+
+                    if (data.is_open) {
+                        statusCount.textContent = `${data.remaining} из ${data.total_slots}`;
+                        statusBar.classList.remove('status-closed');
+                    } else {
+                        statusCount.textContent = 'Закрыта';
+                        statusBar.classList.add('status-closed');
+                        document.getElementById('submitBtn').disabled = true;
+                        document.getElementById('submitBtn').textContent = 'Регистрация закрыта';
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки статуса:', error);
+            }
+        }
+
+        // Обработка формы
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const messageDiv = document.getElementById('message');
+
+            // Блокируем кнопку
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Отправка...';
+            messageDiv.className = 'message';
+            messageDiv.style.display = 'none';
+
+            const telegramId = document.getElementById('telegramId').value.trim();
+            const username = document.getElementById('username').value.trim().replace('@', '');
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Secret': API_SECRET
+                    },
+                    body: JSON.stringify({
+                        telegram_id: parseInt(telegramId),
+                        username: username,
+                        first_name: firstName,
+                        last_name: lastName
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.innerHTML = `✅ ${data.message}<br><br>🎨 Ваш цвет: <strong>${data.color}</strong>`;
+                    messageDiv.style.display = 'block';
+
+                    // Очищаем форму
+                    document.getElementById('registerForm').reset();
+
+                    // Обновляем статус
+                    loadStatus();
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = `❌ ${data.message}`;
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '❌ Ошибка соединения с сервером';
+                messageDiv.style.display = 'block';
+            }
+
+            // Разблокируем кнопку
+            btn.disabled = false;
+            btn.textContent = 'Зарегистрироваться';
+        });
+
+        // Загружаем статус при открытии
+        loadStatus();
+    </script>
+</body>
+</html>
