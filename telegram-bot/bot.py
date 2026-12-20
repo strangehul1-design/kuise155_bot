@@ -634,6 +634,19 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 
+# ==================== РЕГИСТРАЦИЯ С САЙТА ====================
+
+def register_from_website(telegram_id, username, first_name, last_name):
+    """Регистрация пользователя с сайта."""
+    result = register_user(
+        telegram_id=telegram_id,
+        username=username,
+        first_name=first_name,
+        last_name=last_name
+    )
+    return result
+
+
 # ==================== ЗАПУСК БОТА ====================
 
 def main():
@@ -656,7 +669,7 @@ def main():
 
     # Обработчики команд
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("admin", admin_command))
+    app.add_handler(CommandHandler("admin67", admin_command))
     app.add_handler(CommandHandler("setup", setup_slots_command))
     app.add_handler(CommandHandler("register", register_command))
     app.add_handler(CommandHandler("status", status_command))
